@@ -21,8 +21,13 @@ export type TextColorRole =
   | 'destructive'
   | 'onAccent';
 
-export type TextProps = RNTextProps & {
+/**
+ * RN's `role` prop (ARIA) is omitted so Chrono can use `role` for typography
+ * roles. Use `accessibilityRole` when an a11y role is required.
+ */
+export type TextProps = Omit<RNTextProps, 'role'> & {
   role?: TypographyRole;
+
   tone?: TextColorRole;
   /** Explicit color for accents (category dots, statuses, AI). */
   color?: string;

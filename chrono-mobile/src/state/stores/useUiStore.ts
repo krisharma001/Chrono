@@ -34,15 +34,25 @@ type UiState = {
   selectedSlotMinute: number | null;
   toast: Toast | null;
 
-  setSelectedDateKey: (dateKey: string) => void
+  /** Sheet host state — one sheet at a time (docs/05-navigation.md). */
+  quickAddVisible: boolean;
+  quickAddStartAt: string | null;
+  editingTaskId: string | null;
+
+  setSelectedDateKey: (dateKey: string) => void;
   goToToday: () => void;
   setCalendarView: (view: CalendarViewMode) => void;
   setInsightsPeriod: (period: InsightsPeriod) => void;
   toggleShowCompleted: () => void;
   setSelectedSlotMinute: (minute: number | null) => void;
+  openQuickAdd: (startAt?: string | null) => void;
+  closeQuickAdd: () => void;
+  openTaskEditor: (taskId: string) => void;
+  closeTaskEditor: () => void;
   showToast: (toast: Omit<Toast, 'id'>) => void;
   dismissToast: () => void;
 };
+
 
 let toastCounter = 0;
 
@@ -55,14 +65,25 @@ export const useUiStore = create<UiState>()(
       showCompleted: false,
       selectedSlotMinute: null,
       toast: null,
+      quickAddVisible: false,
+      quickAddStartAt: null,
+      editingTaskId: null,
 
       setSelectedDateKey: (selectedDateKey) => set({ selectedDateKey }),
+
       goToToday: () => set({ selectedDateKey: toDateKey(new Date()) }),
       setCalendarView: (calendarView) => set({ calendarView }),
       setInsightsPeriod: (insightsPeriod) => set({ insightsPeriod }),
       toggleShowCompleted: () => set((state) => ({ showCompleted: !state.showCompleted })),
       setSelectedSlotMinute: (selectedSlotMinute) => set({ selectedSlotMinute }),
+      openQuickAdd: (startAt = null) =>
+        set({ quickAddVisible: true, quickAddStartAt: startAt, editingTaskId: null }),
+      closeQuickAdd: () => set({ quickAddVisible: false, quickAddStartAt: null }),
+      openTaskEditor: (taskId) =>
+        set({ editingTaskId: taskId, quickAddVisible: false, quickAddStartAt: null }),
+      closeTaskEditor: () => set({ editingTaskId: null }),
       showToast: (toast) => {
+
         toastCounter += 1;
         set({ toast: { ...toast, id: `toast_${toastCounter}` } });
       },

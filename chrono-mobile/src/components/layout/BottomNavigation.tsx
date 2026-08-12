@@ -87,9 +87,12 @@ export function BottomNavigation({
               accessibilityLabel={tab.label}
               accessibilityState={{ selected: active }}
               onPress={() => {
-                if (!active) haptic('press');
-                router.push(tab.path as never);
+                if (active) return;
+                haptic('press');
+                // navigate (not push) so tab switching never stacks history.
+                router.navigate(tab.path as never);
               }}
+
               style={styles.tab}
             >
               <Icon name={tab.icon} size="lg" color={tint} />

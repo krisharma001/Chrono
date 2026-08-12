@@ -1,6 +1,37 @@
 {
-  "plugins": [
-    "expo-router",
-    "expo-status-bar"
-  ]
+  "expo": {
+    "name": "Chrono",
+    "slug": "chrono",
+    "version": "0.1.0",
+    "scheme": "chrono",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.chrono.app",
+      "infoPlist": {
+        "NSCalendarsUsageDescription": "Connect your calendar so Chrono can plan around classes, meetings, appointments, and events.",
+        "NSRemindersUsageDescription": "Connect Reminders to bring existing reminders into your planning timeline.",
+        "NSLocationWhenInUseUsageDescription": "Use location to estimate travel time and support arrival reminders."
+      }
+    },
+    "android": {
+      "package": "com.chrono.app",
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-notifications",
+        {
+          "iosDisplayInForeground": true
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
 }

@@ -1,4 +1,4 @@
-# Chrono Mobile
+# Chrono
 
 The React Native / Expo implementation of Chrono, the AI-assisted daily planner.
 

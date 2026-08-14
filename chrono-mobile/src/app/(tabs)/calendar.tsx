@@ -6,7 +6,7 @@
  * timeline model, with date navigation that preserves temporal context.
  */
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -52,9 +52,11 @@ export default function CalendarScreen() {
   const { color } = useTheme();
   const now = useNow();
   const bottomInset = useContentBottomInset();
+  const [timelineInteractionActive, setTimelineInteractionActive] = useState(false);
 
   const tasks = useTaskStore((state) => state.tasks);
   const completeTask = useTaskStore((state) => state.completeTask);
+  const rescheduleTask = useTaskStore((state) => state.rescheduleTask);
   const undo = useTaskStore((state) => state.undo);
 
   const { use24HourTime, timelineZoom, dayStartHour, dayEndHour } = useSettingsStore();
@@ -171,6 +173,7 @@ export default function CalendarScreen() {
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: bottomInset }]}
         showsVerticalScrollIndicator={false}
+        scrollEnabled={!timelineInteractionActive}
       >
         {calendarView === 'day' ? (
           day.items.length === 0 ? (
@@ -193,6 +196,23 @@ export default function CalendarScreen() {
                 openQuickAdd(dateAtMinute(selectedDate, startMinute).toISOString())
               }
               onStartFocus={() => undefined}
+              onInteractionChange={setTimelineInteractionActive}
+              onScheduleChange={(item, proposal) => {
+                rescheduleTask(
+                  item.id,
+                  dateAtMinute(selectedDate, proposal.startMinute).toISOString(),
+                  proposal.durationMinutes,
+                );
+                showToast({
+                  message:
+                    proposal.conflictingItemIds.length > 0
+                      ? 'Schedule updated with a conflict.'
+                      : 'Schedule updated.',
+                  tone: proposal.conflictingItemIds.length > 0 ? 'warning' : undefined,
+                  actionLabel: 'Undo',
+                  action: undo,
+                });
+              }}
             />
           )
         ) : null}

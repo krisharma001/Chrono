@@ -7,7 +7,7 @@
  * by time so duration is visible as height.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/design/theme/ThemeProvider';
@@ -17,8 +17,10 @@ import type { TimelineDay, TimelineItem, TimelineZoom } from '@/types/timeline';
 import { HOUR_HEIGHT, MIN_CARD_HEIGHT } from '@/types/timeline';
 import { formatHourLabel, minutesSinceMidnight, toDateKey } from '@/utils/dates/dates';
 import { currentItem, isConflicted, nextItem, type PlanningWindow } from '../buildTimeline';
+import type { TimelineProposal } from '../timelineManipulation';
 import { CurrentTimeIndicator } from './CurrentTimeIndicator';
 import { FreeTimeBlockView } from './FreeTimeBlockView';
+import { ManipulableTimelineItem } from './ManipulableTimelineItem';
 import { TaskCard, type TaskCardState } from './TaskCard';
 
 const GUTTER_WIDTH = 58;
@@ -33,6 +35,8 @@ export type TodayTimelineProps = {
   onToggleComplete: (item: TimelineItem) => void;
   onFreeSlotPress: (startMinute: number) => void;
   onStartFocus: (item: TimelineItem) => void;
+  onScheduleChange: (item: TimelineItem, proposal: TimelineProposal) => void;
+  onInteractionChange?: (active: boolean) => void;
 };
 
 export function timelineCanvasHeight(window: PlanningWindow, zoom: TimelineZoom): number {
@@ -58,12 +62,18 @@ export function TodayTimeline({
   onToggleComplete,
   onFreeSlotPress,
   onStartFocus,
+  onScheduleChange,
+  onInteractionChange,
 }: TodayTimelineProps) {
   const { color } = useTheme();
   const hourHeight = HOUR_HEIGHT[zoom];
   const canvasHeight = timelineCanvasHeight(window, zoom);
   const isToday = toDateKey(now) === day.dateKey;
   const nowMinute = minutesSinceMidnight(now);
+  const [preview, setPreview] = useState<{
+    itemId: string;
+    conflictingIds: string[];
+  } | null>(null);
 
   const active = currentItem(day, now);
   const upcoming = nextItem(day, now);
@@ -138,7 +148,7 @@ export function TodayTimeline({
         const state = stateFor(item);
         const height = Math.max(MIN_CARD_HEIGHT, (item.durationMinutes / 60) * hourHeight - 4);
 
-        return (
+        return item.readOnly ? (
           <View
             key={item.id}
             style={[
@@ -161,6 +171,31 @@ export function TodayTimeline({
               onStartFocus={() => onStartFocus(item)}
             />
           </View>
+        ) : (
+          <ManipulableTimelineItem
+            key={item.id}
+            item={item}
+            items={day.items}
+            state={state}
+            conflicted={
+              isConflicted(day, item.id) || Boolean(preview?.conflictingIds.includes(item.id))
+            }
+            relativeMinutes={relativeFor(item, state)}
+            use24HourTime={use24HourTime}
+            height={height}
+            top={minuteToOffset(item.startMinute, window, zoom) + 2}
+            left={GUTTER_WIDTH + space.xs}
+            zoom={zoom}
+            window={window}
+            onPress={() => onItemPress(item)}
+            onToggleComplete={() => onToggleComplete(item)}
+            onStartFocus={() => onStartFocus(item)}
+            onPreviewChange={(conflictingIds) =>
+              setPreview(conflictingIds ? { itemId: item.id, conflictingIds } : null)
+            }
+            onInteractionChange={(active) => onInteractionChange?.(active)}
+            onCommit={onScheduleChange}
+          />
         );
       })}
 

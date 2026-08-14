@@ -40,6 +40,11 @@ export type TaskCardProps = {
   onToggleComplete?: () => void;
   onLongPress?: () => void;
   onStartFocus?: () => void;
+  manipulating?: boolean;
+  onMoveEarlier?: () => void;
+  onMoveLater?: () => void;
+  onShorten?: () => void;
+  onLengthen?: () => void;
 };
 
 /** VoiceOver label per docs/03-design-system.md ("VoiceOver"). */
@@ -74,6 +79,11 @@ export function TaskCard({
   onToggleComplete,
   onLongPress,
   onStartFocus,
+  manipulating = false,
+  onMoveEarlier,
+  onMoveLater,
+  onShorten,
+  onLengthen,
 }: TaskCardProps) {
   const { color } = useTheme();
   const accent = item.category ? color.category[item.category] : color.accent.primary;
@@ -105,6 +115,34 @@ export function TaskCard({
         conflicted,
       )}
       accessibilityHint="Double tap to edit. Use actions for scheduling."
+      accessibilityActions={
+        item.readOnly
+          ? undefined
+          : [
+              { name: 'moveEarlier', label: 'Move 5 minutes earlier' },
+              { name: 'moveLater', label: 'Move 5 minutes later' },
+              { name: 'shorten', label: 'Shorten by 5 minutes' },
+              { name: 'lengthen', label: 'Lengthen by 5 minutes' },
+            ]
+      }
+      onAccessibilityAction={(event) => {
+        switch (event.nativeEvent.actionName) {
+          case 'moveEarlier':
+            onMoveEarlier?.();
+            return;
+          case 'moveLater':
+            onMoveLater?.();
+            return;
+          case 'shorten':
+            onShorten?.();
+            return;
+          case 'lengthen':
+            onLengthen?.();
+            return;
+          default:
+            return;
+        }
+      }}
       onPress={onPress}
       onLongPress={() => {
         if (!item.readOnly && onLongPress) {
@@ -115,11 +153,12 @@ export function TaskCard({
     >
       <Material
         variant={state === 'active' ? 'glassStrong' : 'glass'}
-        elevation={state === 'active' ? 'medium' : 'low'}
+        elevation={state === 'active' || manipulating ? 'medium' : 'low'}
         style={[
           styles.card,
           height ? { minHeight: Math.max(MIN_CARD_HEIGHT, height) } : null,
           conflicted ? { borderColor: color.status.conflict, borderWidth: 1.5 } : null,
+          manipulating ? styles.manipulating : null,
           isCompleted ? { opacity: 0.72 } : null,
         ]}
       >
@@ -221,6 +260,9 @@ const styles = StyleSheet.create({
     minHeight: MIN_CARD_HEIGHT,
     paddingRight: space.sm,
     gap: space.sm,
+  },
+  manipulating: {
+    transform: [{ scale: 1.015 }],
   },
   accent: {
     width: 4,

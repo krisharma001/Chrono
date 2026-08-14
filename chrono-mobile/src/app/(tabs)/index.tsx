@@ -52,10 +52,12 @@ export default function TodayScreen() {
   const scrollRef = useRef<ScrollView>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
   const [didAutoScroll, setDidAutoScroll] = useState(false);
+  const [timelineInteractionActive, setTimelineInteractionActive] = useState(false);
 
   const tasks = useTaskStore((state) => state.tasks);
   const completeTask = useTaskStore((state) => state.completeTask);
   const reopenTask = useTaskStore((state) => state.reopenTask);
+  const rescheduleTask = useTaskStore((state) => state.rescheduleTask);
   const undo = useTaskStore((state) => state.undo);
 
   const {
@@ -160,6 +162,7 @@ export default function TodayScreen() {
         ref={scrollRef as never}
         contentContainerStyle={[styles.content, { paddingBottom: bottomInset }]}
         showsVerticalScrollIndicator={false}
+        scrollEnabled={!timelineInteractionActive}
         scrollEventThrottle={16}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
           useNativeDriver: true,
@@ -253,6 +256,23 @@ export default function TodayScreen() {
               openQuickAdd(dateAtMinute(selectedDate, startMinute).toISOString())
             }
             onStartFocus={handleStartFocus}
+            onInteractionChange={setTimelineInteractionActive}
+            onScheduleChange={(item, proposal) => {
+              rescheduleTask(
+                item.id,
+                dateAtMinute(selectedDate, proposal.startMinute).toISOString(),
+                proposal.durationMinutes,
+              );
+              showToast({
+                message:
+                  proposal.conflictingItemIds.length > 0
+                    ? 'Schedule updated with a conflict.'
+                    : 'Schedule updated.',
+                tone: proposal.conflictingItemIds.length > 0 ? 'warning' : undefined,
+                actionLabel: 'Undo',
+                action: undo,
+              });
+            }}
           />
         )}
 

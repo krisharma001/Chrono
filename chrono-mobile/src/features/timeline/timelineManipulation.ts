@@ -60,7 +60,10 @@ export function proposeTimelineChange(
 
   if (mode === 'move') {
     const latestStart = Math.max(windowStart, windowEnd - durationMinutes);
-    startMinute = Math.max(windowStart, Math.min(latestStart, item.startMinute + deltaMinutes));
+    startMinute = Math.max(
+      windowStart,
+      Math.min(latestStart, snapMinutes(item.startMinute + deltaMinutes, SNAP_MINUTES)),
+    );
   } else {
     const maximumDuration = Math.max(
       MIN_TASK_DURATION_MINUTES,
@@ -68,7 +71,10 @@ export function proposeTimelineChange(
     );
     durationMinutes = Math.max(
       MIN_TASK_DURATION_MINUTES,
-      Math.min(maximumDuration, item.durationMinutes + deltaMinutes),
+      Math.min(
+        maximumDuration,
+        snapMinutes(item.durationMinutes + deltaMinutes, SNAP_MINUTES),
+      ),
     );
   }
 

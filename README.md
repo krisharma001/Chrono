@@ -29,12 +29,12 @@ npm test            # node:test unit suite
 - **Focus Mode:** Timer, Pomodoro, Stopwatch and Flow modes with timestamp-derived elapsed time, pause/resume, session history.
 - **Insights:** Daily and weekly review, category time allocation, completion rate, focus totals.
 - **Settings:** Appearance, planning window, AI, notifications, haptics, accessibility status, data, and a separated danger zone.
+- **Direct Manipulation:** Five-minute drag rescheduling, duration resizing, conflict previews, haptic feedback, and VoiceOver scheduling actions on Today and Calendar Day.
 
 ### Upcoming Features:
 
 - Supabase backend, authentication, and multi-device sync.
 - Remote AI planning: Plan My Day, conflict resolution AI.
-- Drag-to-reschedule and resize gestures.
 - Notifications delivery, widgets, Live Activities, and Apple Watch companion app.
 
 ## Project Structure

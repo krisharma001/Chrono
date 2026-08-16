@@ -34,6 +34,15 @@ describe('timeline manipulation', () => {
     assert.equal(proposal.durationMinutes, 45);
   });
 
+  it('snaps an off-grid task to the absolute five-minute grid', () => {
+    const item = itemAt(9, 2, 43);
+    const moved = proposeTimelineChange(item, [item], 'move', 5, WINDOW);
+    const resized = proposeTimelineChange(item, [item], 'resize', 5, WINDOW);
+
+    assert.equal(moved.startMinute, 9 * 60 + 5);
+    assert.equal(resized.durationMinutes, 50);
+  });
+
   it('clamps moves to the planning window', () => {
     const item = itemAt(9, 0, 60);
 

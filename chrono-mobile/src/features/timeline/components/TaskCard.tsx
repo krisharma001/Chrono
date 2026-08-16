@@ -103,6 +103,9 @@ export function TaskCard({
     if (state === 'active') return color.status.active;
     return color.text.secondary;
   })();
+  const hasScheduleActions = Boolean(
+    !item.readOnly && (onMoveEarlier || onMoveLater || onShorten || onLengthen),
+  );
 
   return (
     <Pressable
@@ -116,14 +119,14 @@ export function TaskCard({
       )}
       accessibilityHint="Double tap to edit. Use actions for scheduling."
       accessibilityActions={
-        item.readOnly
+        !hasScheduleActions
           ? undefined
           : [
-              { name: 'moveEarlier', label: 'Move 5 minutes earlier' },
-              { name: 'moveLater', label: 'Move 5 minutes later' },
-              { name: 'shorten', label: 'Shorten by 5 minutes' },
-              { name: 'lengthen', label: 'Lengthen by 5 minutes' },
-            ]
+            { name: 'moveEarlier', label: 'Move 5 minutes earlier' },
+            { name: 'moveLater', label: 'Move 5 minutes later' },
+            { name: 'shorten', label: 'Shorten by 5 minutes' },
+            { name: 'lengthen', label: 'Lengthen by 5 minutes' },
+          ]
       }
       onAccessibilityAction={(event) => {
         switch (event.nativeEvent.actionName) {

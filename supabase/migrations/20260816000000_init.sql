@@ -482,3 +482,55 @@ CREATE POLICY "Users can manage their own notifications" ON public.notifications
 
 CREATE POLICY "Users can manage their own sync events" ON public.sync_events
   FOR ALL USING (user_id = public.get_my_profile_id());
+
+-- =========================================================================
+-- 5. Realtime Replication Configuration
+-- =========================================================================
+
+-- Ensure the supabase_realtime publication exists
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
+    CREATE PUBLICATION supabase_realtime;
+  END IF;
+END;
+$$;
+
+-- Safely add tables to publication if they are not already members
+DO $$
+BEGIN
+  -- Add public.timeline_items
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_publication_rel pr 
+    JOIN pg_publication p ON p.oid = pr.prpubid 
+    JOIN pg_class c ON c.oid = pr.prrelid 
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE p.pubname = 'supabase_realtime' AND n.nspname = 'public' AND c.relname = 'timeline_items'
+  ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.timeline_items;
+  END IF;
+
+  -- Add public.focus_sessions
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_publication_rel pr 
+    JOIN pg_publication p ON p.oid = pr.prpubid 
+    JOIN pg_class c ON c.oid = pr.prrelid 
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE p.pubname = 'supabase_realtime' AND n.nspname = 'public' AND c.relname = 'focus_sessions'
+  ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.focus_sessions;
+  END IF;
+
+  -- Add public.ai_proposals
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_publication_rel pr 
+    JOIN pg_publication p ON p.oid = pr.prpubid 
+    JOIN pg_class c ON c.oid = pr.prrelid 
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE p.pubname = 'supabase_realtime' AND n.nspname = 'public' AND c.relname = 'ai_proposals'
+  ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.ai_proposals;
+  END IF;
+END;
+$$;
+

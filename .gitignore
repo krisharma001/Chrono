@@ -1,5 +1,18 @@
-# Ignore system files
+# System & Log Files
 .DS_Store
+*.log
 
-# Ignore documentation folder
+# Documentation
 docs/
+
+# React Native / Expo (chrono-mobile)
+node_modules/
+.expo/
+dist/
+web-build/
+ios/
+android/
+expo-env.d.ts
+.env*
+!.env.example
+

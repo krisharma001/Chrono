@@ -11,6 +11,7 @@ import { persist } from 'zustand/middleware';
 
 import type { Priority, RepeatRule, Subtask, Task, TaskDraft } from '@/types/tasks';
 import { addMinutes, toDateKey } from '@/utils/dates/dates';
+import { createUuid } from '@/utils/ids/ids';
 import { createPersistStorage, storageKey } from '../persistence/storage';
 
 export type UndoAction =
@@ -41,19 +42,13 @@ type TaskState = {
   replaceAll: (tasks: Task[]) => void;
 };
 
-let idCounter = 0;
-export function createId(prefix = 'task'): string {
-  idCounter += 1;
-  const random = Math.random().toString(36).slice(2, 8);
-  return `${prefix}_${Date.now().toString(36)}_${idCounter}_${random}`;
-}
-
 export function makeTask(draft: TaskDraft, now: Date = new Date()): Task {
   const iso = now.toISOString();
   const startAt = draft.startAt ?? null;
 
   return {
-    id: createId(),
+    // Client-generated UUID so the row keeps its identity once synced.
+    id: createUuid(),
     title: draft.title.trim(),
     notes: draft.notes,
     status: startAt ? 'scheduled' : 'inbox',
@@ -245,7 +240,7 @@ export const useTaskStore = create<TaskState>()(
           tasks: state.tasks.map((task) => {
             if (task.id !== taskId) return task;
             const subtask: Subtask = {
-              id: createId('sub'),
+              id: createUuid(),
               title: trimmed,
               completed: false,
               order: task.subtasks.length,

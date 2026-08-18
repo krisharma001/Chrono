@@ -10,8 +10,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { POMODORO, type FocusMode, type FocusPhase, type FocusSession } from '@/types/focus';
+import { createUuid } from '@/utils/ids/ids';
 import { createPersistStorage, storageKey } from '../persistence/storage';
-import { createId } from './useTaskStore';
 
 export type ActiveFocus = {
   id: string;
@@ -86,7 +86,7 @@ export const useFocusStore = create<FocusState>()(
         const now = new Date().toISOString();
         set({
           active: {
-            id: createId('focus'),
+            id: createUuid(),
             taskId,
             taskTitle,
             mode,

@@ -6,7 +6,7 @@
  * visually separated and confirmed.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { FloatingHeader } from '@/components/layout/FloatingHeader';
@@ -19,6 +19,8 @@ import type { AppearancePreference } from '@/design/theme/ThemeProvider';
 import { useTheme } from '@/design/theme/ThemeProvider';
 import { Text } from '@/design/typography/Text';
 import { space } from '@/design/tokens';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { authErrorMessage, signOut } from '@/features/auth/authService';
 import { useFocusStore } from '@/state/stores/useFocusStore';
 import { useSettingsStore } from '@/state/stores/useSettingsStore';
 import { useTaskStore } from '@/state/stores/useTaskStore';
@@ -59,6 +61,39 @@ export default function SettingsScreen() {
   const clearHistory = useFocusStore((state) => state.clearHistory);
   const showToast = useUiStore((state) => state.showToast);
 
+  const { configured, session, status, exitLocalOnly } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const pendingCount = tasks.filter((task) => task.syncState === 'pending').length;
+
+  const confirmSignOut = () => {
+    const warnUnsynced =
+      pendingCount > 0
+        ? `Some changes have not synced yet. ${pendingCount} ${
+            pendingCount === 1 ? 'change' : 'changes'
+          } will stay on this device.`
+        : 'Your plan stays on this device.';
+
+    Alert.alert('Sign out of Chrono?', warnUnsynced, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Sign Out',
+        style: 'destructive',
+        onPress: async () => {
+          setSigningOut(true);
+          try {
+            await signOut();
+            showToast({ message: 'Signed out.' });
+          } catch (error) {
+            showToast({ message: authErrorMessage(error), tone: 'warning' });
+          } finally {
+            setSigningOut(false);
+          }
+        },
+      },
+    ]);
+  };
+
   const confirmClearData = () => {
     Alert.alert(
       'Delete all local data?',
@@ -86,6 +121,36 @@ export default function SettingsScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: bottomInset }]}
         showsVerticalScrollIndicator={false}
       >
+        {/* Account (docs/07-authentication.md "Sign Out Flow") */}
+        {configured ? (
+          <SettingsGroup title="Account">
+            <View style={styles.row}>
+              <Text role="body">Signed in as</Text>
+              <Text role="metadata" tone="secondary" numberOfLines={1}>
+                {session?.user.email ?? (status === 'localOnly' ? 'Local only' : 'Unknown')}
+              </Text>
+            </View>
+
+            <View style={styles.divider} />
+
+            {status === 'localOnly' ? (
+              <>
+                <Text role="caption" tone="secondary">
+                  You are exploring without an account. Sign in to back up and sync your plan.
+                </Text>
+                <Button label="Sign In" onPress={() => void exitLocalOnly()} />
+              </>
+            ) : (
+              <Button
+                label="Sign Out"
+                variant="secondary"
+                loading={signingOut}
+                onPress={confirmSignOut}
+              />
+            )}
+          </SettingsGroup>
+        ) : null}
+
         <SettingsGroup title="Appearance">
           <View style={styles.row}>
             <Text role="body">Theme</Text>
@@ -242,13 +307,15 @@ export default function SettingsScreen() {
           </View>
           <View style={styles.divider} />
           <View style={styles.row}>
-            <Text role="body">Sync</Text>
+            <Text role="body">Pending sync</Text>
             <Text role="metadata" tone="secondary">
-              Local only
+              {status === 'signedIn' ? pendingCount : 'Local only'}
             </Text>
           </View>
           <Text role="caption" tone="tertiary">
-            Everything is stored on this device. Cloud sync arrives in a later milestone.
+            {status === 'signedIn'
+              ? 'Your account is connected. Uploading local changes arrives in the next milestone.'
+              : 'Everything is stored on this device.'}
           </Text>
         </SettingsGroup>
 
